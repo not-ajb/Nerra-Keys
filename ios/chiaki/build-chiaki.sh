@@ -16,6 +16,9 @@ IOS_MIN="26.0"
 JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 log() { echo "chiaki: $*"; }
+xcodebuild -version | head -1 | sed 's/^/chiaki: /'
+xcrun --sdk iphoneos --show-sdk-version | sed 's/^/chiaki: iphoneos SDK /'
+env | grep -E '^(CC|CXX|CFLAGS|LDFLAGS|SDKROOT|IPHONEOS_DEPLOYMENT_TARGET|DEVELOPER_DIR)=' | sed 's/^/chiaki: env /' || true
 rm -rf "$WORK"; mkdir -p "$WORK"
 
 # 1. Source at the pinned commit, with only the submodules the library needs.
@@ -51,7 +54,9 @@ for t in arm64-osx arm64-ios arm64-ios-simulator; do
   log "vcpkg install for $t"
   "$VCPKG/vcpkg" install --x-manifest-root="$HERE" --x-install-root="$WORK/vcpkg_installed-$t" \
     --overlay-triplets="$HERE/triplets" --triplet="$t" --no-print-usage >"$WORK/vcpkg-$t.log" 2>&1 \
-    || { tail -60 "$WORK/vcpkg-$t.log"; exit 1; }
+    || { tail -60 "$WORK/vcpkg-$t.log"
+         for f in "$VCPKG"/buildtrees/*/*-err.log; do [[ -s "$f" ]] && { echo "== $f"; tail -40 "$f"; }; done
+         exit 1; }
 done
 
 CHIAKI_FLAGS=(
