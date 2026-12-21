@@ -52,6 +52,10 @@ It is for personal use. Distribution must cost nothing.
   refreshed on-device. There is a limit of 3 active sideloaded apps and 10
   App IDs per week. Only entitlements available to free accounts can be
   used. The app needs none beyond local network access and game controllers.
+- **No broadcast discovery.** iOS only allows UDP broadcast and multicast
+  with Apple's multicast entitlement, which a free Apple ID can't get. The app
+  finds the console by its IP address, which Arren types in once (unicast
+  discovery needs only the Local Network permission) *(Claude's call)*.
 - **Remote Play frame rate** is negotiated at session start (30 or 60 fps).
   The stream can also drop below that under network congestion.
 
@@ -121,7 +125,8 @@ Each phase ends with something Arren can install and try.
   sign in with a free Apple ID.
 - Milestone: the placeholder app opens on the iPhone.
 
-**Phase 1: See the PS5**
+**Phase 1: See the PS5** (three plans: 1a chiaki-ng core for iOS, 1b console
+connection, 1c video and audio)
 - chiaki-ng XCFramework with Veyra's patches; Swift bridge.
 - PSN sign-in to get the account ID (ported from Veyra's `PsnService`),
   console discovery, PIN registration, saved console profile.
