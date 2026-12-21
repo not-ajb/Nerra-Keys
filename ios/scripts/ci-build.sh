@@ -20,12 +20,8 @@ fi
 command -v xcodegen >/dev/null || brew install xcodegen
 (cd ios && xcodegen generate)
 
-SIM="iPhone 17 Pro Max"
-if ! xcrun simctl list devices available | grep -q "$SIM ("; then
-  SIM=$(xcrun simctl list devices available | grep -oE 'iPhone [^(]+' | head -1 | sed 's/ *$//')
-fi
-echo "ci-build: simulator $SIM"
-(cd ios && xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,name=$SIM" | tee test.log | tail -40)
+SIM_ID="$(ios/scripts/pick-simulator.sh)"
+(cd ios && xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,id=$SIM_ID" | tee test.log | tail -40)
 grep -q '\*\* TEST SUCCEEDED \*\*' ios/test.log
 
 (cd ios && xcodebuild build -scheme NerraKeys -configuration Release -sdk iphoneos -derivedDataPath build \

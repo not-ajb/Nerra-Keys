@@ -61,12 +61,8 @@ jobs:
       - name: Run unit tests
         working-directory: ios
         run: |
-          SIM="iPhone 17 Pro Max"
-          if ! xcrun simctl list devices available | grep -q "$SIM ("; then
-            SIM=$(xcrun simctl list devices available | grep -oE 'iPhone [^(]+' | head -1 | sed 's/ *$//')
-          fi
-          echo "Simulator: $SIM"
-          xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,name=$SIM" | tee test.log | tail -40
+          SIM_ID="$(scripts/pick-simulator.sh)"
+          xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,id=$SIM_ID" | tee test.log | tail -40
           grep -q '\*\* TEST SUCCEEDED \*\*' test.log
 
       - name: Build unsigned Release app
