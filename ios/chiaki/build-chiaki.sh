@@ -16,6 +16,9 @@ IOS_MIN="26.0"
 JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 log() { echo "chiaki: $*"; }
+# A preset SDKROOT (Codemagic exports the macOS SDK) overrides -isysroot in OpenSSL's
+# iOS build and breaks it; every build below selects its own SDK.
+if [[ -n "${SDKROOT:-}" ]]; then log "unsetting SDKROOT=$SDKROOT"; unset SDKROOT; fi
 xcodebuild -version | head -1 | sed 's/^/chiaki: /'
 xcrun --sdk iphoneos --show-sdk-version | sed 's/^/chiaki: iphoneos SDK /'
 env | grep -E '^(CC|CXX|CFLAGS|LDFLAGS|SDKROOT|IPHONEOS_DEPLOYMENT_TARGET|DEVELOPER_DIR)=' | sed 's/^/chiaki: env /' || true
