@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ios/Vendor
-          key: chiaki-${{ hashFiles('scripts/remoteplay/dependency-lock.json', 'scripts/remoteplay/patches/**', 'ios/chiaki/**', 'licenses/remoteplay/**') }}-xcode26-m15
+          key: chiaki-${{ hashFiles('scripts/remoteplay/dependency-lock.json', 'scripts/remoteplay/patches/**', 'ios/chiaki/**', 'licenses/remoteplay/**') }}-xcode26
 
       - name: Build ChiakiCore
         if: steps.chiaki-cache.outputs.cache-hit != 'true'
