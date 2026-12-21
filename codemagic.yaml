@@ -1,0 +1,32 @@
+# Codemagic backup for the GitHub iOS build (free personal plan: 500 macOS M2 minutes/month).
+workflows:
+  ios-unsigned:
+    name: Nerra Keys iOS (unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/ios/Vendor
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: '*'
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'ios/**'
+          - 'scripts/remoteplay/**'
+          - 'licenses/remoteplay/**'
+          - 'codemagic.yaml'
+    scripts:
+      - name: Build, test and package
+        script: ios/scripts/ci-build.sh
+    artifacts:
+      - NerraKeys.ipa
+      - ios/test.log

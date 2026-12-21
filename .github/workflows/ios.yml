@@ -1,0 +1,81 @@
+name: iOS
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+      - 'scripts/remoteplay/**'
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Restore ChiakiCore
+        id: chiaki-cache
+        uses: actions/cache@v4
+        with:
+          path: ios/Vendor
+          key: chiaki-${{ hashFiles('scripts/remoteplay/dependency-lock.json', 'scripts/remoteplay/patches/**', 'ios/chiaki/**', 'licenses/remoteplay/**') }}-xcode26
+
+      - name: Build ChiakiCore
+        if: steps.chiaki-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 90
+        run: ios/chiaki/build-chiaki.sh ios/Vendor
+
+      - name: Check ChiakiCore slices
+        run: |
+          ios/scripts/check-chiaki-slices.sh ios/Vendor/ChiakiCore.xcframework
+          test -f ios/Vendor/Licenses/chiaki-ng-COPYING.txt
+
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Run unit tests
+        working-directory: ios
+        run: |
+          SIM_ID="$(scripts/pick-simulator.sh)"
+          xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,id=$SIM_ID" | tee test.log | tail -40
+          grep -q '\*\* TEST SUCCEEDED \*\*' test.log
+
+      - name: Build unsigned Release app
+        working-directory: ios
+        run: |
+          xcodebuild build -scheme NerraKeys -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -20
+
+      - name: Package IPA
+        run: ios/scripts/package-ipa.sh ios/build/Build/Products/Release-iphoneos/NerraKeys.app NerraKeys.ipa
+
+      - name: Check IPA
+        run: ios/scripts/check-ipa.sh NerraKeys.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NerraKeys-ipa
+          path: NerraKeys.ipa
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: NerraKeys.ipa

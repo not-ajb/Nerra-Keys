@@ -1,0 +1,62 @@
+name: NerraKeys
+options:
+  bundleIdPrefix: io.github.notajb
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: 0.0.1
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  NerraKeys:
+    type: application
+    platform: iOS
+    sources:
+      - NerraKeys
+      - path: Vendor/Licenses
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: Vendor/ChiakiCore.xcframework
+        embed: false
+      - sdk: SystemConfiguration.framework
+      - sdk: CoreFoundation.framework
+      - sdk: CoreServices.framework
+      - sdk: Security.framework
+      - sdk: WebKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.notajb.nerrakeys
+        PRODUCT_NAME: NerraKeys
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Nerra Keys"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Nerra Keys finds and connects to your console on your home network."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  NerraKeysTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - NerraKeysTests
+    dependencies:
+      - target: NerraKeys
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.notajb.nerrakeys.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/NerraKeys.app/NerraKeys"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  NerraKeys:
+    build:
+      targets:
+        NerraKeys: all
+    test:
+      targets:
+        - NerraKeysTests
