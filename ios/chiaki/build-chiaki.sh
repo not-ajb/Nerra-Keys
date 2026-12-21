@@ -71,12 +71,17 @@ CHIAKI_FLAGS=(
 configure() {
   local triplet="$1" bdir="$2"; shift 2
   local prefix="$WORK/vcpkg_installed/$triplet"
+  [[ -f "$prefix/lib/libcrypto.a" && -f "$prefix/include/openssl/ssl.h" ]] || {
+    echo "chiaki: vcpkg tree for $triplet is incomplete:" >&2
+    find "$WORK/vcpkg_installed" -maxdepth 3 | head -40 >&2; exit 1; }
   PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig" PKG_CONFIG_PATH="" \
   cmake -S "$WORK/chiaki" -B "$bdir" -G "Unix Makefiles" "${CHIAKI_FLAGS[@]}" \
     "-DCMAKE_PREFIX_PATH=$prefix" "-DCMAKE_FIND_ROOT_PATH=$prefix" \
     -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH \
     -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER \
     "-DOPENSSL_ROOT_DIR=$prefix" -DOPENSSL_USE_STATIC_LIBS=ON \
+    "-DOPENSSL_INCLUDE_DIR=$prefix/include" "-DOPENSSL_CRYPTO_LIBRARY=$prefix/lib/libcrypto.a" \
+    "-DOPENSSL_SSL_LIBRARY=$prefix/lib/libssl.a" \
     "-DPKG_CONFIG_EXECUTABLE=$(command -v pkg-config)" \
     "$@" >"$bdir.configure.log" 2>&1 || { tail -60 "$bdir.configure.log"; exit 1; }
 }
