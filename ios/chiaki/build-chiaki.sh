@@ -49,7 +49,7 @@ git clone -q --depth 1 --branch "$VCPKG_TAG" https://github.com/microsoft/vcpkg.
 "$VCPKG/bootstrap-vcpkg.sh" -disableMetrics >/dev/null
 for t in arm64-osx arm64-ios arm64-ios-simulator; do
   log "vcpkg install for $t"
-  "$VCPKG/vcpkg" install --x-manifest-root="$HERE" --x-install-root="$WORK/vcpkg_installed" \
+  "$VCPKG/vcpkg" install --x-manifest-root="$HERE" --x-install-root="$WORK/vcpkg_installed-$t" \
     --overlay-triplets="$HERE/triplets" --triplet="$t" --no-print-usage >"$WORK/vcpkg-$t.log" 2>&1 \
     || { tail -60 "$WORK/vcpkg-$t.log"; exit 1; }
 done
@@ -70,10 +70,10 @@ CHIAKI_FLAGS=(
 # configure <triplet> <build-dir> <extra cmake args...>
 configure() {
   local triplet="$1" bdir="$2"; shift 2
-  local prefix="$WORK/vcpkg_installed/$triplet"
+  local prefix="$WORK/vcpkg_installed-$triplet/$triplet"
   [[ -f "$prefix/lib/libcrypto.a" && -f "$prefix/include/openssl/ssl.h" ]] || {
     echo "chiaki: vcpkg tree for $triplet is incomplete:" >&2
-    find "$WORK/vcpkg_installed" -maxdepth 3 | head -40 >&2; exit 1; }
+    find "$WORK/vcpkg_installed-$triplet" -maxdepth 3 | head -40 >&2; exit 1; }
   PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig" PKG_CONFIG_PATH="" \
   cmake -S "$WORK/chiaki" -B "$bdir" -G "Unix Makefiles" "${CHIAKI_FLAGS[@]}" \
     "-DCMAKE_PREFIX_PATH=$prefix" "-DCMAKE_FIND_ROOT_PATH=$prefix" \
@@ -89,7 +89,7 @@ configure() {
 # 5. macOS host build with chiaki-ng's unit tests.
 log "macOS test build"
 configure arm64-osx "$WORK/build-osx" -DCHIAKI_ENABLE_TESTS=ON -DCMAKE_OSX_ARCHITECTURES=arm64
-PKG_CONFIG_LIBDIR="$WORK/vcpkg_installed/arm64-osx/lib/pkgconfig" \
+PKG_CONFIG_LIBDIR="$WORK/vcpkg_installed-arm64-osx/arm64-osx/lib/pkgconfig" \
   cmake --build "$WORK/build-osx" -j "$JOBS" >"$WORK/build-osx.log" 2>&1 || { tail -60 "$WORK/build-osx.log"; exit 1; }
 (cd "$WORK/build-osx" && ctest --output-on-failure)
 log "macOS unit tests passed"
@@ -106,7 +106,7 @@ for plat in iphoneos iphonesimulator; do
   cmake --build "$bdir" --target chiaki-lib -j "$JOBS" >"$bdir.log" 2>&1 || { tail -60 "$bdir.log"; exit 1; }
 
   stage="$WORK/stage-$plat"; mkdir -p "$stage/Headers"
-  prefix="$WORK/vcpkg_installed/$triplet/lib"
+  prefix="$WORK/vcpkg_installed-$triplet/$triplet/lib"
   libs=()
   while IFS= read -r a; do libs+=("$a"); done < <(find "$bdir" -name '*.a' | sort)
   for l in libssl.a libcrypto.a libjson-c.a libevent_core.a libevent_extra.a libevent_pthreads.a libminiupnpc.a; do
