@@ -41,9 +41,10 @@ final class ConsoleModel {
 
     init(services: Services = .live) {
         self.services = services
-        consoles = services.load()
-        step = consoles.isEmpty ? .account : .done
-        accountID = consoles.first?.accountID
+        let saved = services.load()
+        consoles = saved
+        step = saved.isEmpty ? .account : .done
+        accountID = saved.first?.accountID
     }
 
     func useAccount(_ id: PSNAccountID) {

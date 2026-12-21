@@ -24,7 +24,11 @@ command -v xcodegen >/dev/null || brew install xcodegen
 
 SIM_ID="$(ios/scripts/pick-simulator.sh)"
 (cd ios && xcodebuild test -scheme NerraKeys -destination "platform=iOS Simulator,id=$SIM_ID" | tee test.log | tail -40)
-grep -q '\*\* TEST SUCCEEDED \*\*' ios/test.log
+if ! grep -q '\*\* TEST SUCCEEDED \*\*' ios/test.log; then
+  echo "ci-build: tests failed; compiler errors and failed assertions:"
+  grep -E 'error:|: error|failed \(|XCTAssert' ios/test.log | sort -u | head -60
+  exit 1
+fi
 
 (cd ios && xcodebuild build -scheme NerraKeys -configuration Release -sdk iphoneos -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -20)
