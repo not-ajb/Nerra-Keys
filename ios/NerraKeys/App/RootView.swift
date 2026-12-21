@@ -1,18 +1,19 @@
 import SwiftUI
 
 struct RootView: View {
+    @State private var model = ConsoleModel()
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            VStack(spacing: 8) {
-                Text(AppInfo.displayName)
-                    .font(.largeTitle.weight(.semibold))
-                Text(AppInfo.version)
-                    .font(.footnote.monospacedDigit())
-                    .opacity(0.6)
+            if model.step == .done && !model.consoles.isEmpty {
+                ConsoleHomeView(model: model)
+            } else {
+                ConsoleSetupView(model: model)
             }
-            .foregroundStyle(.white)
         }
+        .foregroundStyle(.white)
+        .preferredColorScheme(.dark)
         .statusBarHidden(true)
     }
 }

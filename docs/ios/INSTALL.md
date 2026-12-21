@@ -43,3 +43,24 @@ Tested setup: Windows PC, iPhone 17 Pro Max on iOS 27.3.
   (SideStore counts as one), and at most 10 new App IDs per week.
 - **Updating:** install a newer `NerraKeys.ipa` the same way. It replaces
   the old one and keeps your settings.
+
+## Connect your console
+
+Do this once, with the iPhone and the console on the same home Wi-Fi.
+
+1. **Sign in to PSN.** Tap **Sign in to PSN** and sign in on PSN's own page.
+   Nerra Keys keeps only your account ID, not your password. If the page
+   won't load, you can type your 12-character account ID instead.
+2. **Type the console's address.** On the console, open
+   **Settings > Network > Connection Status > View Connection Status** and
+   type the IPv4 address it shows, like `192.168.1.20`. The first time, iOS
+   asks to let Nerra Keys find devices on your local network: tap **Allow**.
+   If you tapped Don't Allow, turn it on in iPhone **Settings > Apps >
+   Nerra Keys > Local Network**.
+3. **Pair with the PIN.** On the console, open
+   **Settings > System > Remote Play > Link Device** and type the 8-digit PIN.
+
+The console is then saved on this iPhone. Each time you open Nerra Keys it
+shows whether the console is Ready, Asleep or Offline, and **Wake** turns
+it on from rest mode. Tip: give the console a fixed address in your router
+so it doesn't change.
