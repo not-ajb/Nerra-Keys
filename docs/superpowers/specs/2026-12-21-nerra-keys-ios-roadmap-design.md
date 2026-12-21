@@ -129,6 +129,9 @@ Each phase ends with something Arren can install and try.
 - DualSense (and Xbox) controller input through GameController. Rumble,
   plus adaptive triggers where iOS allows them.
 - Session settings: resolution (720p/1080p), frame rate (30/60), bitrate.
+  SDR only; HDR (10-bit HEVC, EDR presentation) is deferred until after
+  Phase 5 *(Claude's call: keeps decode, presentation and the Phase 4 spike
+  to one 8-bit path)*.
 - Milestone: a full play session with a controller.
 
 **Phase 3: Lowest lag**
@@ -137,7 +140,12 @@ Each phase ends with something Arren can install and try.
 - Low-latency decode (`kVTDecompressionPropertyKey_RealTime`, no
   reordering), immediate present on a display-linked Metal layer locked to
   60 Hz, minimal jitter buffer, audio that never holds back video.
-- Milestone: measured lag at or below Sony's app on the same network.
+- Milestone: the in-app overlay shows receive-to-present time (packet
+  arrival through decode to on-screen) at or under 25 ms on the 99th percentile on
+  home 5 GHz Wi-Fi at 1080p60. A side-by-side check against Sony's app (a
+  240 fps slow-motion recording of a button press, using a second camera)
+  is optional *(Claude's call: the in-app number is the exit criterion
+  because Arren can measure it alone)*.
 
 **Phase 4: Frame generation at 30 fps**
 - Spike first: run VT low-latency interpolation at 1080p on the iPhone 17 Pro
