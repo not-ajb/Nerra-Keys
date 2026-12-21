@@ -16,7 +16,8 @@ It is for personal use. Distribution must cost nothing.
 
 1. Stream a PS5 to the iPhone at native 60 fps with the least input lag
    possible.
-2. Play with a Bluetooth controller (DualSense first).
+2. Play with a Bluetooth controller (DualSense first), a mobile clip-on
+   controller, or on-screen touch controls with haptic feedback.
 3. When the stream runs at 30 fps, interpolate it to 60 fps on-device.
 4. Build in the cloud and install on the iPhone with **no paid accounts and
    no Mac required**.
@@ -129,13 +130,21 @@ Each phase ends with something Arren can install and try.
 - Milestone: watch the PS5 home screen on the phone at 60 fps.
 
 **Phase 2: Play**
-- DualSense (and Xbox) controller input through GameController. Rumble,
-  plus adaptive triggers where iOS allows them.
+- Bluetooth controllers through GameController: DualSense and Xbox, with
+  rumble, plus adaptive triggers where iOS allows them.
+- Mobile clip-on controllers (Backbone, Razer Kishi, GameSir and other MFi or
+  USB-C pads) through the same GameController path, with button-layout
+  mapping and the PS button sending to the console.
+- On-screen touch controls: a full DualSense layout (sticks, face buttons,
+  D-pad, L1/L2/R1/R2, Options/Create, touchpad area) drawn over the stream,
+  with Core Haptics feedback on every press. They hide automatically when a
+  physical controller connects. Layout and opacity can be adjusted.
 - Session settings: resolution (720p/1080p), frame rate (30/60), bitrate.
   SDR only; HDR (10-bit HEVC, EDR presentation) is deferred until after
   Phase 5 *(Claude's call: keeps decode, presentation and the Phase 4 spike
   to one 8-bit path)*.
-- Milestone: a full play session with a controller.
+- Milestone: a full play session with each input type: DualSense, a
+  clip-on controller, and touch controls.
 
 **Phase 3: Lowest lag**
 - Instrument latency: input-to-photon estimate, decode time, present time,
