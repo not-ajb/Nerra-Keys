@@ -50,7 +50,7 @@
   3. `pip3 install --user protobuf grpcio-tools` for nanopb.
   4. Bootstrap vcpkg from `$VCPKG_INSTALLATION_ROOT` if set, otherwise clone it. Install the manifest for `arm64-osx`, `arm64-ios` and `arm64-ios-simulator`, setting `VCPKG_OSX_DEPLOYMENT_TARGET`/iOS minimum `26.0` through an overlay triplet in `ios/chiaki/triplets/`.
   5. **macOS test build.** Use the vcpkg toolchain, the Global Constraints flags plus `CHIAKI_ENABLE_TESTS=ON`, then `cmake --build` and `ctest --output-on-failure`. Print `chiaki: macOS unit tests passed`.
-  6. **iOS builds**, one per platform. Use `-DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSTEM_NAME=…`, `-DCMAKE_OSX_SYSTEM_NAME` set to `iphoneos` or `iphonesimulator` sysroot, `-DCMAKE_OSX_ARCHITECTURES=arm64`, `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0`, the vcpkg toolchain with `VCPKG_TARGET_TRIPLET` for that platform, `-DCURL_USE_OPENSSL=ON`, and build only the `chiaki-lib` target.
+  6. **iOS builds**, one per platform. Use `-DCMAKE_SYSTEM_NAME=iOS`, `-DCMAKE_OSX_SYSROOT=iphoneos` or `iphonesimulator`, `-DCMAKE_OSX_ARCHITECTURES=arm64`, `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0`, the vcpkg toolchain with `VCPKG_TARGET_TRIPLET` for that platform, `-DCURL_USE_OPENSSL=ON`, and build only the `chiaki-lib` target.
   7. Merge each platform's static libraries with `libtool -static -o libChiakiCore.a …`, stage the headers and module map, and run `xcodebuild -create-xcframework -library … -headers … -library … -headers … -output <out-dir>/ChiakiCore.xcframework`.
 
 - [ ] **Step 2: Add the workflow steps** to `ios.yml`, before "Generate project":
@@ -73,11 +73,11 @@ git commit -m "Build Veyra-patched chiaki-ng as ChiakiCore.xcframework in CI"
 ### Task 2: Link ChiakiCore into the app and call it from Swift
 
 **Files:**
-- Modify: `ios/project.yml` (add `ios/Vendor/ChiakiCore.xcframework` as a dependency of `NerraKeys` with `embed: false`; link `-lc++` is not needed; `OTHER_LDFLAGS: -ObjC` not needed; add `Licenses` folder resource)
+- Modify: `ios/project.yml` (add `Vendor/ChiakiCore.xcframework` as a framework dependency of `NerraKeys` with `embed: false`, and the `NerraKeys/Resources/Licenses` folder as a resource)
 - Create: `ios/NerraKeys/Chiaki/ChiakiLibrary.swift`
 - Create: `ios/NerraKeysTests/ChiakiLibraryTests.swift`
 - Modify: `ios/chiaki/build-chiaki.sh` (copy `COPYING` → `ios/NerraKeys/Resources/Licenses/chiaki-ng-COPYING.txt` at build time, plus `licenses/remoteplay/*` → `Licenses/remoteplay/`)
-- Modify: `ios/scripts/check-ipa.sh` (require `Licenses/chiaki-ng-COPYING.txt`; print `lipo -info` / `vtool` not needed here)
+- Modify: `ios/scripts/check-ipa.sh` (require `Licenses/chiaki-ng-COPYING.txt`)
 - Modify: `.github/workflows/ios.yml` (slice platform check after cache restore)
 
 **Interfaces:**
