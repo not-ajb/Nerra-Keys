@@ -20,6 +20,10 @@ targets:
     dependencies:
       - framework: Vendor/ChiakiCore.xcframework
         embed: false
+      - sdk: SystemConfiguration.framework
+      - sdk: CoreFoundation.framework
+      - sdk: CoreServices.framework
+      - sdk: Security.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.notajb.nerrakeys

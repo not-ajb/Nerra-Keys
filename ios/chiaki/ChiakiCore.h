@@ -10,3 +10,4 @@
 #include "chiaki/controller.h"
 #include "chiaki/audio.h"
 #include "chiaki/video.h"
+#include "chiaki/remote/holepunch.h"

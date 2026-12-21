@@ -17,6 +17,8 @@ else
   echo "$stamp_now" > "$stamp_file"
 fi
 
+ios/scripts/check-chiaki-slices.sh ios/Vendor/ChiakiCore.xcframework
+
 command -v xcodegen >/dev/null || brew install xcodegen
 (cd ios && xcodegen generate)
 

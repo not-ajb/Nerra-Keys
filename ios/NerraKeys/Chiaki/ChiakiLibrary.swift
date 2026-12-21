@@ -24,6 +24,8 @@ enum ChiakiLibrary {
     }
 
     static func base64Decode(_ string: String) -> Data? {
+        // chiaki indexes a 256-entry table with a signed char; reject non-ASCII before calling C.
+        guard string.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
         let input = Array(string.utf8CString.dropLast())
         var size = (input.count / 4 + 1) * 3
         var out = [UInt8](repeating: 0, count: size)

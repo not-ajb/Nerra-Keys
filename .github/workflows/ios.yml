@@ -42,16 +42,7 @@ jobs:
 
       - name: Check ChiakiCore slices
         run: |
-          set -euo pipefail
-          X=ios/Vendor/ChiakiCore.xcframework
-          for pair in "ios-arm64:IOS" "ios-arm64-simulator:IOSSIMULATOR"; do
-            slice=${pair%%:*}; want=${pair##*:}
-            tmp=$(mktemp -d)
-            (cd "$tmp" && ar -x "$OLDPWD/$X/$slice/libChiakiCore.a" base64.c.o)
-            got=$(xcrun vtool -show-build "$tmp/base64.c.o" | awk '/platform/ {print $2; exit}')
-            echo "$slice: platform $got"
-            [[ "$got" == "$want" ]]
-          done
+          ios/scripts/check-chiaki-slices.sh ios/Vendor/ChiakiCore.xcframework
           test -f ios/Vendor/Licenses/chiaki-ng-COPYING.txt
 
       - name: Generate project
