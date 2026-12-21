@@ -11,6 +11,8 @@
 
 <img src="assets/veyra-wordmark-sun.gif" alt="Veyra NR · transparent animated wordmark and sun" width="480">
 
+> **Nerra Keys (iPhone):** this fork is becoming a personal iPhone Remote Play app. See the [roadmap](docs/superpowers/specs/2026-12-21-nerra-keys-ios-roadmap-design.md) and [install guide](docs/ios/INSTALL.md).
+
 # Veyra
 
 <!-- veyra-creator-and-tutorials:start -->
