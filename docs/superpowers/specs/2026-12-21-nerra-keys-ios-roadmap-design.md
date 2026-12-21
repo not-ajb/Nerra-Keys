@@ -28,6 +28,8 @@ It is for personal use. Distribution must cost nothing.
 - Porting Veyra's desktop features (DLSS/XeSS/FSR upscaling, capture cards,
   subtitles, virtual camera, Qt/QML interface).
 - Android. It may come after this roadmap, not inside it.
+- Playing away from home (cellular or other networks). This roadmap covers
+  the home network (LAN) only; remote play over the internet is a later phase.
 - Public distribution or support for other users.
 
 ## Anti-goals (a failure even if it works)
@@ -80,6 +82,7 @@ installed with SideStore**.
 - Stream native 60 fps whenever possible. Frame generation only turns on
   when the stream is at 30 fps, and it generates up to 60.
 - No TestFlight, no App Store.
+- Home network first; playing on other networks comes later.
 
 ## Architecture
 
@@ -165,6 +168,11 @@ Each phase ends with something Arren can install and try.
 - App icon and name (Nerra Keys, no Sony marks), README for the iOS app,
   updated NOTICE.
 - Milestone: Arren updates and refreshes the app entirely from the phone.
+
+**Later: Away from home**
+- PSN-assisted connection over the internet (chiaki-ng holepunch path, which
+  Veyra's patches 0006 through 0011 touch), cellular permission, and an adaptive
+  jitter buffer tuned separately from the home-network profile.
 
 ## Left to the builder
 
