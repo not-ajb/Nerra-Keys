@@ -16,4 +16,5 @@ pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist" 2>/dev/null || t
 [[ ! -e "$app/_CodeSignature" ]] || fail "_CodeSignature present"
 [[ -f "$app/NerraKeys" ]] || fail "main binary missing"
 lipo -archs "$app/NerraKeys" | grep -qw arm64 || fail "main binary is not arm64"
+[[ -f "$app/Licenses/chiaki-ng-COPYING.txt" ]] || fail "Licenses/chiaki-ng-COPYING.txt missing"
 echo "check-ipa: OK"
