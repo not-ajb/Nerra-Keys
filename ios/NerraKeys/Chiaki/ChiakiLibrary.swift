@@ -1,0 +1,40 @@
+import ChiakiCore
+import Foundation
+
+/// Thin Swift wrapper over the Veyra-patched chiaki-ng C library.
+enum ChiakiLibrary {
+    private static let initResult: ChiakiErrorCode = chiaki_lib_init()
+
+    /// Calls chiaki_lib_init() once; later calls return the first result.
+    static func initialize() -> ChiakiErrorCode { initResult }
+
+    static func errorDescription(_ code: ChiakiErrorCode) -> String {
+        String(cString: chiaki_error_string(code))
+    }
+
+    static func base64Encode(_ data: Data) -> String {
+        // 4 output characters per 3 input bytes, plus the NUL terminator.
+        let capacity = ((data.count + 2) / 3) * 4 + 1
+        var out = [CChar](repeating: 0, count: capacity)
+        let err = data.withUnsafeBytes { raw in
+            chiaki_base64_encode(raw.bindMemory(to: UInt8.self).baseAddress, data.count, &out, capacity)
+        }
+        guard err == CHIAKI_ERR_SUCCESS else { return "" }
+        return String(cString: out)
+    }
+
+    static func base64Decode(_ string: String) -> Data? {
+        let input = Array(string.utf8CString.dropLast())
+        var size = (input.count / 4 + 1) * 3
+        var out = [UInt8](repeating: 0, count: size)
+        let err = input.withUnsafeBufferPointer { chiaki_base64_decode($0.baseAddress, input.count, &out, &size) }
+        guard err == CHIAKI_ERR_SUCCESS else { return nil }
+        return Data(out.prefix(size))
+    }
+
+    static func randomBytes(count: Int) -> Data? {
+        var out = [UInt8](repeating: 0, count: count)
+        guard chiaki_random_bytes_crypt(&out, count) == CHIAKI_ERR_SUCCESS else { return nil }
+        return Data(out)
+    }
+}
