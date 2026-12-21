@@ -22,12 +22,12 @@ Tested setup: Windows PC, iPhone 17 Pro Max on iOS 27.3.
 
 ## Install Nerra Keys
 
-1. On the iPhone, open the latest release:
-   <https://github.com/not-ajb/Nerra-Keys/releases/latest>. Download
-   `NerraKeys.ipa` and save it to Files.
-   (For a build that isn't released yet, download the `NerraKeys-ipa`
-   artifact from the newest **iOS** run under the repo's *Actions* tab and
-   unzip it.)
+1. Get `NerraKeys.ipa` on the iPhone (signed in to GitHub in Safari):
+   - **Newest build:** open <https://github.com/not-ajb/Nerra-Keys/actions/workflows/ios.yml>,
+     tap the newest green run, download the `NerraKeys-ipa` artifact, and
+     unzip it in Files. Artifacts are kept for 90 days.
+   - **Tagged release (once one exists):** download `NerraKeys.ipa` from
+     <https://github.com/not-ajb/Nerra-Keys/releases>.
 2. In SideStore, go to **My Apps → +** and pick `NerraKeys.ipa`.
 3. When it finishes, open **Nerra Keys** from the Home Screen. When the
    app asks for access to your local network, allow it. It needs this to
