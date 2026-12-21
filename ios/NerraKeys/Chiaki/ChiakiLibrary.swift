@@ -34,6 +34,15 @@ enum ChiakiLibrary {
         return Data(out.prefix(size))
     }
 
+    /// Keeps chiaki's PSN/remote-play-over-internet code (curl, json-c, miniupnpc, libevent)
+    /// linked into the app now, so a missing dependency fails the build in this phase
+    /// rather than in the away-from-home phase. Returns true when the entry points resolved.
+    static var remoteSupportLinked: Bool {
+        let fini: (ChiakiHolepunchSession?) -> Void = chiaki_holepunch_session_fini
+        let discover: (ChiakiHolepunchSession?) -> ChiakiErrorCode = chiaki_holepunch_upnp_discover
+        return withExtendedLifetime((fini, discover)) { true }
+    }
+
     static func randomBytes(count: Int) -> Data? {
         var out = [UInt8](repeating: 0, count: count)
         guard chiaki_random_bytes_crypt(&out, count) == CHIAKI_ERR_SUCCESS else { return nil }
